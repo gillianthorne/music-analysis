@@ -1,0 +1,9 @@
+essentia-tensorflow
+streamlit
+lyricsgenius
+pandas
+python-dotenv
+vaderSentiment
+gensim
+nltk
+sentence-transformers
