@@ -8,3 +8,5 @@ gensim
 nltk
 sentence-transformers
 pyinputplus
+rapidfuzz
+lyricsgenius
