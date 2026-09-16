@@ -7,3 +7,4 @@ vaderSentiment
 gensim
 nltk
 sentence-transformers
+pyinputplus
