@@ -2,14 +2,28 @@ import json
 from lrclib import LrcLibAPI
 from dotenv import load_dotenv
 from src.utils import sanitize_filename, to_seconds
+import os
 
 load_dotenv(".env")
 
 # CHANGE BEFORE USE
-tracklist_path = "data/tracklists/taylor_swift/reputation.json"
-output_path = "data/lyrics/taylor_swift/reputation"
 artist = "Taylor Swift"
-album = "Reputation"
+album = "evermore"
+
+# format the artist and album names to match the tracklist path so the only two variables that need to be changed are the artist and album names
+artist_formatted = artist.lower().replace(" ", "_")
+album_formatted = album.lower().replace(" ", "_")
+tracklist_path = f"data/tracklists/{artist_formatted}/{album_formatted}.json"
+output_path = f"data/lyrics/{artist_formatted}/{album_formatted}"
+
+# tracklist path exists check
+os.makedirs(output_path, exist_ok=True)
+
+# output path exists check
+os.makedirs(output_path, exist_ok=True)
+
+# log path exists check
+os.makedirs("logs", exist_ok=True)
 
 # import tracklist
 with open(tracklist_path, "r") as f:
@@ -39,6 +53,6 @@ for track in tracklist:
     # catch any errors and log them to a file
     except Exception as err:
         with open("logs/lyrics.log", "a+") as f:
-            f.write(f"Error writing {track["title"]}: {err}")
+            f.write(f"Error writing {track["title"]}: {err}\n")
 
 

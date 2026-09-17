@@ -10,11 +10,15 @@ load_dotenv(".env")
 KEY = os.getenv("DISCOG_KEY")
 SECRET = os.getenv("DISCOG_SECRET")
 
+# change this before you select an album, this is just a placeholder for the path to write the tracklist to
+artist = "Taylor Swift"
+artist_formatted = artist.lower().replace(" ", "_")
 
 # step 1: get the album id
 
 # ask the user for their album, add it to the url query, and use requests to get it
 album = input("What album are you looking for? ")
+album_formatted = album.lower().replace(" ", "_")
 url = f"https://api.discogs.com/database/search?query={album}&type=release&format=cd&key={KEY}&secret={SECRET}&per_page=10"
 result = requests.get(url)
 data = result.json()
@@ -66,7 +70,7 @@ for track in tracklist:
     })
 
 # write them to a file (i'll edit this path every time)
-with open("data/tracklists/taylor_swift/reputation.json", "w") as f:
+with open(f"data/tracklists/{artist_formatted}/{album_formatted}.json", "w") as f:
     json.dump(my_tracklist, f)
 
 # and we're done!
