@@ -16,12 +16,8 @@ CREATE TABLE track (
     album_id INTEGER NOT NULL,
     title TEXT NOT NULL,
     track_number INTEGER, -- can it be null?
-    file_name TEXT NOT NULL,
-    tempo REAL,
-    key TEXT,
-    loudness REAL,
-    energy REAL,
-    danceability REAL,
+    file_name TEXT,
+    duration_s INTEGER,
     FOREIGN KEY (album_id) REFERENCES album(id)
 );
 
@@ -34,12 +30,28 @@ CREATE TABLE track_classification (
     FOREIGN KEY (track_id) REFERENCES track(id)
 );
 
+CREATE TABLE track_metrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    track_id INTEGER NOT NULL,
+    tempo REAL,
+    loudness REAL,
+    energy REAL,
+    FOREIGN KEY (track_id) REFERENCES track(id)
+);
+
+CREATE TABLE track_lyrics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    track_id INTEGER NOT NULL,
+    lyrics TEXT,
+    FOREIGN KEY (track_id) REFERENCES track(id)
+);
+
 CREATE VIEW album_averages AS
 SELECT
-    album_id,
-    AVG(tempo) as avg_tempo,
-    AVG(loudness) as avg_loudness,
-    AVG(energy) as avg_energy,
-    AVG(danceability) as avg_danceability
-FROM track
+    track.album_id,
+    AVG(track_metrics.tempo) as avg_tempo,
+    AVG(track_metrics.loudness) as avg_loudness,
+    AVG(track_metrics.energy) as avg_energy
+FROM track_metrics
+JOIN track ON track_metrics.track_id = track.id
 GROUP BY album_id;
