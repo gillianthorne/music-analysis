@@ -1,5 +1,4 @@
 import json
-import os
 from lrclib import LrcLibAPI
 from dotenv import load_dotenv
 from src.utils import sanitize_filename, to_seconds
