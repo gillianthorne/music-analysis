@@ -1,3 +1,5 @@
+import os
+import json
 from transformers import pipeline
 
 classifier = pipeline(
@@ -6,8 +8,7 @@ classifier = pipeline(
     top_k=None
 )
 
-with open("data/lyrics/taylor_swift/evermore/11 - Cowboy Like Me.txt", "r") as f:
-    lyrics = f.read()
+file_path = "data/lyrics/taylor_swift/evermore/"
 
 def split_lyrics(lyrics):
     # split the lyrics by verse, then split each verse by line, and if the verse is longer than 12 lines, we split it into chunks of 12 lines each
@@ -33,7 +34,6 @@ def split_lyrics(lyrics):
         # otherwise append as-is
         else:
             properly_split_lyrics.append(lyric)
-    print([f"{lyric}\n\n" for lyric in properly_split_lyrics])
     return properly_split_lyrics
 
 def classify_lyrics(lyrics):
@@ -43,8 +43,6 @@ def classify_lyrics(lyrics):
     for lyric in split_lyrics_list:
         result = classifier(lyric)
         results.append(result[0])
-        print(lyric)
-        print(result[0])
     return results
 
 def merge_results(results):
@@ -73,10 +71,29 @@ def sort_results(normalized_results):
     sorted_results = dict(sorted(normalized_results.items(), key=lambda item: item[1], reverse=True))
     return sorted_results
 
-if __name__ == "__main__":
-    results = classify_lyrics(lyrics)
-    merged_results = merge_results(results)
-    normalized_results = normalize_results(merged_results, len(results))
-    sorted_results = sort_results(normalized_results)
+def get_overarching_sentiment(sorted_results):
+    with open("data/overarching_sentiments.json", "r") as f:
+        sentiment_classifications = json.load(f)
+    # go through every song and count how many moods appear in each song
+    for label, score in sorted_results:
+        print(label, score)
 
-    print(sorted_results)
+if __name__ == "__main__":
+    for file in os.listdir(file_path):
+        if file.endswith(".txt"):
+            with open(os.path.join(file_path, file), "r") as f:
+                lyrics = f.read()
+                
+            results = classify_lyrics(lyrics)
+            merged_results = merge_results(results)
+            normalized_results = normalize_results(merged_results, len(results))
+            sorted_results = sort_results(normalized_results)
+            # print(sorted_results)
+            try:
+                top_four = {k: v for k, v in list(sorted_results.items())[:4]}
+                overarching_sentiment = get_overarching_sentiment(top_four)
+            except Exception as err:
+                print(f"Error getting overarching sentiment for {file}: {err}")
+            # print(f"Results for {file}:")
+            # for label, score in sorted_results.items():
+            #     print(f"{label}: {score:.4f}")
