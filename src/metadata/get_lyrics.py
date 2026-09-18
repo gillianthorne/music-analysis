@@ -17,7 +17,7 @@ tracklist_path = f"data/tracklists/{artist_formatted}/{album_formatted}.json"
 output_path = f"data/lyrics/{artist_formatted}/{album_formatted}"
 
 # tracklist path exists check
-os.makedirs(output_path, exist_ok=True)
+os.makedirs(tracklist_path, exist_ok=True)
 
 # output path exists check
 os.makedirs(output_path, exist_ok=True)
