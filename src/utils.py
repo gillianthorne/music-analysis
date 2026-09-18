@@ -1,5 +1,8 @@
 def to_seconds(duration):
-    return int(duration.split(":")[0]) * 60 + int(duration.split(":")[1])
+    if duration is None or duration == "":
+        return 0
+    seconds = int(duration.split(":")[0]) * 60 + int(duration.split(":")[1])
+    return seconds
 
 def sanitize_filename(filename):
     indv_words = filename.split()
