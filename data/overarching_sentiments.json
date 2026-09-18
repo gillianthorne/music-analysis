@@ -1,0 +1,17 @@
+{
+  "joyful": ["amusement", "joy", "excitement"],
+  "optimistic": ["optimism", "joy", "gratitude"],
+  "content": ["relief", "gratitude", "optimism"],
+  "affectionate": ["love", "caring", "admiration"],
+  "yearning": ["desire", "love", "curiosity"],
+  "prideful": ["pride", "approval", "admiration"],
+  "grateful": ["gratitude", "relief", "caring"],
+  "hostile": ["anger", "disgust", "disapproval"],
+  "angsty": ["annoyance", "disappointment", "remorse"],
+  "sorrowful": ["grief", "sadness", "disappointment"],
+  "anxious": ["fear", "nervousness", "embarrassment"],
+  "curious": ["curiosity", "confusion", "realization"],
+  "startled": ["surprise", "confusion", "realization"],
+  "remorseful": ["remorse", "embarrassment", "disappointment"],
+  "disgusted": ["disgust", "anger", "annoyance"]
+}
