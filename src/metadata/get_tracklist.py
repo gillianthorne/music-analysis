@@ -68,7 +68,6 @@ def get_tracklist(release_id):
     url = f"https://api.discogs.com/releases/{release_id}"
     result = requests.get(url)
     data = result.json()
-
     # something goes wrong, throw a warning, quit
     if len(data) == 0:
         print("Something went wrong, no data for that record exists.")
@@ -169,9 +168,9 @@ if __name__ == "__main__":
             if track["title"] == "Bonus Tracks":
                 continue
             track_id = get_or_create_track(conn, track, album_id, artist_id)
-            print(track["title"], track["duration"])
             lyrics = get_lyrics(track["title"], artist, album, track["duration"])
             if lyrics:
+                write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
                 get_or_write_lyrics(conn, track_id, lyrics)
     except sqlite3.Error as e:
         print(f"An error occurred while writing to the database: {e}")
