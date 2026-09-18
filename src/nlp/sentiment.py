@@ -8,7 +8,10 @@ classifier = pipeline(
     top_k=None
 )
 
-file_path = "data/lyrics/taylor_swift/evermore/"
+album_name = "reputation"
+artist_name = "taylor_swift"
+lyric_file_path = os.path.join("data", "lyrics", artist_name, album_name)
+sentiment_file_path = os.path.join("data", "overarching_sentiments.json")
 
 def split_lyrics(lyrics):
     # split the lyrics by verse, then split each verse by line, and if the verse is longer than 12 lines, we split it into chunks of 12 lines each
@@ -72,28 +75,39 @@ def sort_results(normalized_results):
     return sorted_results
 
 def get_overarching_sentiment(sorted_results):
-    with open("data/overarching_sentiments.json", "r") as f:
+    with open(sentiment_file_path, "r") as f:
         sentiment_classifications = json.load(f)
+
     # go through every song and count how many moods appear in each song
-    for label, score in sorted_results:
-        print(label, score)
+    sentiments = {}
+    for mood in sorted_results.keys():
+        for sentiment, moods in sentiment_classifications.items():
+            if mood in moods:
+                if sentiment in sentiments.keys():
+                    sentiments[sentiment] += 1
+                else:
+                    sentiments[sentiment] = 1
+
+    sorted_sentiments = dict(sorted(sentiments.items(), key=lambda item: item[1], reverse=True))
+    return sorted_sentiments
 
 if __name__ == "__main__":
-    for file in os.listdir(file_path):
+    print("Classifying lyrics...")
+    for file in os.listdir(lyric_file_path):
         if file.endswith(".txt"):
-            with open(os.path.join(file_path, file), "r") as f:
+            with open(os.path.join(lyric_file_path, file), "r") as f:
                 lyrics = f.read()
                 
             results = classify_lyrics(lyrics)
             merged_results = merge_results(results)
             normalized_results = normalize_results(merged_results, len(results))
             sorted_results = sort_results(normalized_results)
-            # print(sorted_results)
             try:
-                top_four = {k: v for k, v in list(sorted_results.items())[:4]}
-                overarching_sentiment = get_overarching_sentiment(top_four)
+                top_results = {k: v for k, v in list(sorted_results.items())[:10]}
+                overarching_sentiment = get_overarching_sentiment(top_results)
             except Exception as err:
                 print(f"Error getting overarching sentiment for {file}: {err}")
-            # print(f"Results for {file}:")
-            # for label, score in sorted_results.items():
-            #     print(f"{label}: {score:.4f}")
+            top_3_sentiments = {k: v for k, v in list(overarching_sentiment.items())[:3]}
+            print(f"{file.split(' - ')[1].split('.')[0]} is {', '.join([sentiment for sentiment in top_3_sentiments.keys()])}")
+
+    print(f"Results for {artist_name} - {album_name} may be inaccurate due to the model being trained on a different dataset than the one used for this project. The model was trained on the GoEmotions dataset, which is a dataset of 58k English Reddit comments labeled for 27 emotion categories or neutral. The lyrics used in this project are from '{album_name}', which may not be representative of the GoEmotions dataset. Additionally, the model was trained on a different domain (Reddit comments) than the lyrics used in this project (song lyrics). Therefore, the results may not be accurate and should be taken with a grain of salt.")
