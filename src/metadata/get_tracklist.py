@@ -7,8 +7,8 @@ import requests
 import pyinputplus as pyip
 import argparse
 import sqlite3
-from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, write_file_path
-from src.metadata.write_file_path import iterate_files_in_folder
+from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, write_file_path, write_or_update_track_metrics
+from src.metadata.get_track_metadata import extract_track_metrics
 from src.utils import from_seconds, sanitize_filename, to_seconds
 from pymediainfo import MediaInfo
 from src.metadata.lyric_cleaning import clean_lyrics
@@ -174,7 +174,7 @@ def get_tracklist_from_folder(folder):
                     "title": metadata["title"],
                     # duration is in the format of "00:00:00.000", we want to get the mm:ss part and remove the milliseconds
                     "duration": metadata["other_duration"][-1][3:8],
-                    "file_path": file_path
+                    "file_path": file_path.replace("/home/gillian/coding-projects/music-analysis/", "")  # remove the absolute path to make it relative to the project root
                 })
     return sorted(tracklist, key=lambda x: x["position"])  # sort by track
 
@@ -215,15 +215,23 @@ def main():
         album_id = get_or_create_album(conn, album.replace("_", " "), artist_id)
         print(f"Album ID: {album_id}")
         for track in tracklist:
-            # skip any song where the title is "Bonus Tracks"
+            # skip any song where the title is "Bonus Tracks" - this is more of a problem with the discogs API which isn't really used anymore but I keep it anyways
             if track["title"] == "Bonus Tracks":
                 continue
-            track_id = get_or_create_track(conn, track, album_id, artist_id)
+            track_id = get_or_create_track(conn, track, album_id)
             print(f"Track ID: {track_id}")
             # basically "if this is writing out of a folder that has actual songs"
             if folder:
                 write_file_path(conn, track_id, track["file_path"])
                 print(f"File path written to database for track: {track['title']}")
+                # basically this is making sure that something like a corrupted file doesn't break the whole process, and if it does, it will just skip that track and continue with the rest of the album
+                try:
+                    metrics = extract_track_metrics(track["file_path"])
+                    write_or_update_track_metrics(conn, track_id, metrics)
+                except Exception as e:
+                    print(f"An error occurred while extracting and writing track metrics for {track['title']}: {e}")
+            else:
+                print(f"File path not found for track {track['title']}. File path and track metadata will need to be handled separately.")
             lyrics = get_lyrics(track["title"], artist, album, track["duration"])
             if lyrics:
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
@@ -235,9 +243,6 @@ def main():
         print(f"An error occurred while writing to the database: {e}")
     finally:   
         conn.close()
-
-    
-
 
 if __name__ == "__main__":
     main()

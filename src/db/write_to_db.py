@@ -61,3 +61,18 @@ def write_file_path(conn, track_id, file_path):
     conn.commit()
 
     return True  # Indicate that the operation was successful
+
+def write_or_update_track_metrics(conn, track_id, metrics):
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id FROM track_metrics WHERE track_id = ?", (track_id,))
+    result = cursor.fetchone()
+
+    if result:
+        cursor.execute("UPDATE track_metrics SET tempo = ?, loudness = ?, energy = ? WHERE track_id = ?", (metrics["tempo"], metrics["loudness"], metrics["energy"], track_id))
+    else:
+        cursor.execute("INSERT INTO track_metrics (track_id, tempo, loudness, energy) VALUES (?, ?, ?, ?)", (track_id, metrics["tempo"], metrics["loudness"], metrics["energy"]))
+
+    conn.commit()
+
+    return cursor.lastrowid  # Return the ID of the inserted or updated row
