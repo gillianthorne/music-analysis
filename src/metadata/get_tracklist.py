@@ -7,7 +7,8 @@ import requests
 import pyinputplus as pyip
 import argparse
 import sqlite3
-from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics
+from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, write_file_path
+from src.metadata.write_file_path import iterate_files_in_folder
 from src.utils import from_seconds, sanitize_filename, to_seconds
 from pymediainfo import MediaInfo
 from src.metadata.lyric_cleaning import clean_lyrics
@@ -172,7 +173,8 @@ def get_tracklist_from_folder(folder):
                     "position": metadata["track_name_position"],
                     "title": metadata["title"],
                     # duration is in the format of "00:00:00.000", we want to get the mm:ss part and remove the milliseconds
-                    "duration": metadata["other_duration"][-1][3:8]
+                    "duration": metadata["other_duration"][-1][3:8],
+                    "file_path": file_path
                 })
     return sorted(tracklist, key=lambda x: x["position"])  # sort by track
 
@@ -181,7 +183,6 @@ def main():
     artist = args.artist
     album = args.album
     folder = args.folder
-
 
     if folder:
         tracklist = get_tracklist_from_folder(folder)
@@ -219,15 +220,24 @@ def main():
                 continue
             track_id = get_or_create_track(conn, track, album_id, artist_id)
             print(f"Track ID: {track_id}")
+            # basically "if this is writing out of a folder that has actual songs"
+            if folder:
+                write_file_path(conn, track_id, track["file_path"])
+                print(f"File path written to database for track: {track['title']}")
             lyrics = get_lyrics(track["title"], artist, album, track["duration"])
             if lyrics:
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
                 get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
                 print(f"Lyrics written to database for track: {track['title']}")
+
+
     except sqlite3.Error as e:
         print(f"An error occurred while writing to the database: {e}")
     finally:   
         conn.close()
+
+    
+
 
 if __name__ == "__main__":
     main()

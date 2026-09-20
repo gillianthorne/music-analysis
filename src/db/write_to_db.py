@@ -26,7 +26,7 @@ def get_or_create_album(conn, album_name, artist_id):
         conn.commit()
         return cursor.lastrowid  # Return the new album's ID
 
-def get_or_create_track(conn, track, album_id, artist_id):
+def get_or_create_track(conn, track, album_id):
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM track WHERE title = ? AND album_id = ?", (track["title"], album_id))
     result = cursor.fetchone()
@@ -52,3 +52,12 @@ def get_or_write_lyrics(conn, track_id, lyrics, cleaned_lyrics):
         cursor.execute("INSERT INTO track_lyrics (track_id, lyrics_raw, lyrics_clean) VALUES (?, ?, ?)", (track_id, lyrics, cleaned_lyrics))
         conn.commit()
         return cursor.lastrowid  # Return the new lyrics' ID
+
+def write_file_path(conn, track_id, file_path):
+    cursor = conn.cursor()
+
+    cursor.execute("UPDATE track SET file_name = ? WHERE id = ?", (file_path, track_id))
+
+    conn.commit()
+
+    return True  # Indicate that the operation was successful
