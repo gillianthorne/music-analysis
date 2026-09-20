@@ -4,6 +4,11 @@ def to_seconds(duration):
     seconds = int(duration.split(":")[0]) * 60 + int(duration.split(":")[1])
     return seconds
 
+def from_seconds(seconds):
+    minutes = seconds // 60
+    seconds = seconds % 60
+    return f"{minutes}:{seconds:02d}"
+
 def sanitize_filename(filename):
     indv_words = filename.split()
     sanitized_words = []
