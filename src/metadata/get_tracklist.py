@@ -10,6 +10,7 @@ import sqlite3
 from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics
 from src.utils import from_seconds, sanitize_filename, to_seconds
 from pymediainfo import MediaInfo
+from src.metadata.lyric_cleaning import clean_lyrics
 
 
 
@@ -208,9 +209,9 @@ def main():
     # write to database
     conn = sqlite3.connect("data/music_analysis.db")
     try:
-        artist_id = get_or_create_artist(conn, artist)
+        artist_id = get_or_create_artist(conn, artist.replace("_", " "))
         print(f"Artist ID: {artist_id}")
-        album_id = get_or_create_album(conn, album, artist_id)
+        album_id = get_or_create_album(conn, album.replace("_", " "), artist_id)
         print(f"Album ID: {album_id}")
         for track in tracklist:
             # skip any song where the title is "Bonus Tracks"
@@ -221,7 +222,7 @@ def main():
             lyrics = get_lyrics(track["title"], artist, album, track["duration"])
             if lyrics:
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
-                get_or_write_lyrics(conn, track_id, lyrics)
+                get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
                 print(f"Lyrics written to database for track: {track['title']}")
     except sqlite3.Error as e:
         print(f"An error occurred while writing to the database: {e}")
