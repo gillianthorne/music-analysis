@@ -41,7 +41,7 @@ def get_or_create_track(conn, track, album_id, artist_id):
         conn.commit()
         return cursor.lastrowid  # Return the new track's ID
 
-def get_or_write_lyrics(conn, track_id, lyrics):
+def get_or_write_lyrics(conn, track_id, lyrics, cleaned_lyrics):
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM track_lyrics WHERE track_id = ?", (track_id,))
     result = cursor.fetchone()
@@ -49,6 +49,6 @@ def get_or_write_lyrics(conn, track_id, lyrics):
     if result:
         return result[0]  # Return the existing lyrics' ID
     else:
-        cursor.execute("INSERT INTO track_lyrics (track_id, lyrics) VALUES (?, ?)", (track_id, lyrics))
+        cursor.execute("INSERT INTO track_lyrics (track_id, lyrics_raw, lyrics_clean) VALUES (?, ?, ?)", (track_id, lyrics, cleaned_lyrics))
         conn.commit()
         return cursor.lastrowid  # Return the new lyrics' ID
