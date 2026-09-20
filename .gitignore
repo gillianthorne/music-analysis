@@ -1,3 +1,9 @@
+# gillian's stuff
+# ripped songs
+temp_audio/
+*.flac
+notes-to-self.md
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
