@@ -1,6 +1,10 @@
 import os
 import json
+import sqlite3
 from transformers import pipeline
+
+from src.db.read_from_db import get_lyrics_and_track_ids_by_album_id
+from src.db.write_to_db import write_or_update_track_classification
 
 classifier = pipeline(
     "sentiment-analysis", 
@@ -89,25 +93,45 @@ def get_overarching_sentiment(sorted_results):
                     sentiments[sentiment] = 1
 
     sorted_sentiments = dict(sorted(sentiments.items(), key=lambda item: item[1], reverse=True))
-    return sorted_sentiments
+    sorted_sentiments_list = [{"task": "overarching_sentiment", "label": k, "score": v} for k, v in sorted_sentiments.items()]
+    return sorted_sentiments_list
+
+def sentiment_analysis(album_id):
+    conn = sqlite3.connect("data/music_analysis.db")
+    lyrics = get_lyrics_and_track_ids_by_album_id(conn, album_id)
+    for lyric, track_id in lyrics:
+        results = classify_lyrics(lyric)
+        merged_results = merge_results(results)
+        normalized_results = normalize_results(merged_results, len(results))
+        sorted_results = sort_results(normalized_results)
+        try:
+            # we need all results for the database then top 10 results for the overarching sentiment
+            # they're created differently because the overarching sentiment is based on the top 10 results, but we want to store all results in the database
+            all_results = [{"task": "sentiment", "label": k, "score": v} for k, v in sorted_results.items()]
+            for result in all_results:
+                try:
+                    write_or_update_track_classification(conn, track_id, result)
+                except Exception as err:
+                    print(f"Error writing sentiment result to database: {err}")
+
+            top_results = {k: v for k, v in list(sorted_results.items())[:10]}
+            try:
+                overarching_sentiment = get_overarching_sentiment(top_results)
+                print(f"Overarching sentiment for track ID {track_id}: {overarching_sentiment}")
+                for overarching_result in overarching_sentiment:
+                    write_or_update_track_classification(conn, track_id, overarching_result)
+            except Exception as err:
+                print(f"Error writing overarching sentiment to database: {err}")
+
+        except Exception as err:
+            print(f"Error getting overarching sentiment: {err}")
 
 if __name__ == "__main__":
-    print("Classifying lyrics...")
-    for file in os.listdir(lyric_file_path):
-        if file.endswith(".txt"):
-            with open(os.path.join(lyric_file_path, file), "r") as f:
-                lyrics = f.read()
-                
-            results = classify_lyrics(lyrics)
-            merged_results = merge_results(results)
-            normalized_results = normalize_results(merged_results, len(results))
-            sorted_results = sort_results(normalized_results)
-            try:
-                top_results = {k: v for k, v in list(sorted_results.items())[:10]}
-                overarching_sentiment = get_overarching_sentiment(top_results)
-            except Exception as err:
-                print(f"Error getting overarching sentiment for {file}: {err}")
-            top_3_sentiments = {k: v for k, v in list(overarching_sentiment.items())[:3]}
-            print(f"{file.split(' - ')[1].split('.')[0]} is {', '.join([sentiment for sentiment in top_3_sentiments.keys()])}")
-
-    print(f"Results for {artist_name} - {album_name} may be inaccurate due to the model being trained on a different dataset than the one used for this project. The model was trained on the GoEmotions dataset, which is a dataset of 58k English Reddit comments labeled for 27 emotion categories or neutral. The lyrics used in this project are from '{album_name}', which may not be representative of the GoEmotions dataset. Additionally, the model was trained on a different domain (Reddit comments) than the lyrics used in this project (song lyrics). Therefore, the results may not be accurate and should be taken with a grain of salt.")
+    album_ids = [4]
+    for album_id in album_ids:
+        print(f"Performing sentiment analysis for album ID {album_id}...")
+        try:
+            sentiment_analysis(album_id)
+            print(f"Sentiment analysis completed for album ID {album_id}.")
+        except Exception as e:
+            print(f"An error occurred while performing sentiment analysis for album ID {album_id}. It will have to be handled separately. Error: {e}")
