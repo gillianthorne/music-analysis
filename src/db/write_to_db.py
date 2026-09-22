@@ -76,3 +76,19 @@ def write_or_update_track_metrics(conn, track_id, metrics):
     conn.commit()
 
     return cursor.lastrowid  # Return the ID of the inserted or updated row
+
+def write_or_update_track_classification(conn, track_id, classification):
+    cursor = conn.cursor()
+
+    # Check if a record with the same track_id and label already exists
+    cursor.execute("SELECT id FROM track_classification WHERE track_id = ? AND label = ?", (track_id, classification['label']))
+    result = cursor.fetchone()
+
+    if result:
+        cursor.execute("UPDATE track_classification SET score = ? WHERE id  = ?", (classification['score'], result[0]))
+    else:
+        cursor.execute("INSERT INTO track_classification (track_id, task, label, score) VALUES (?, ?, ?, ?)", (track_id, classification['task'], classification['label'], classification['score']))
+
+    conn.commit()
+
+    return cursor.lastrowid  # Return the ID of the inserted or updated row
