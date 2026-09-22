@@ -2,7 +2,14 @@
 # ripped songs
 temp_audio/
 *.flac
+
+# random notes
 notes-to-self.md
+test.json
+
+# stuff that isn't mine
+models/
+*.pb
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
