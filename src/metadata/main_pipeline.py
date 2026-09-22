@@ -12,7 +12,7 @@ from src.metadata.get_track_metadata import extract_track_metrics
 from src.utils import from_seconds, sanitize_filename, to_seconds
 from pymediainfo import MediaInfo
 from src.metadata.lyric_cleaning import clean_lyrics
-
+from src.nlp.sentiment import sentiment_analysis
 
 
 load_dotenv(".env")
@@ -237,7 +237,12 @@ def main():
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
                 get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
                 print(f"Lyrics written to database for track: {track['title']}")
-
+        # sentiment analysis for the album
+        print(f"Performing sentiment analysis for album ID {album_id}...")
+        try:
+            sentiment_analysis(album_id)
+        except Exception as e:
+            print(f"An error occurred while performing sentiment analysis for the album. It will have to be handled separately. Error: {e}")
 
     except sqlite3.Error as e:
         print(f"An error occurred while writing to the database: {e}")
