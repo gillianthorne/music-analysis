@@ -92,3 +92,12 @@ def write_or_update_track_classification(conn, track_id, classification):
     conn.commit()
 
     return cursor.lastrowid  # Return the ID of the inserted or updated row
+
+def set_lyric_status(conn, track_id, status):
+    cursor = conn.cursor()
+
+    cursor.execute("UPDATE track SET lyrics_status = ? WHERE id = ?", (status, track_id))
+
+    conn.commit()
+
+    return True  # Indicate that the operation was successful
