@@ -10,6 +10,7 @@ source venv/bin/activate
 
 OUTPUTDIR="$PROJECT_ROOT/data/temp_audio" 
 PYTHON_SCRIPT="$PROJECT_ROOT/src/metadata/main_pipeline"  
+SECONDS=0
 
 echo "START TIME: $(date)"
 
@@ -68,3 +69,5 @@ echo "FINISHED RIPPING TIME $(date)"
 python3 -m "src.metadata.main_pipeline" --artist "$artist" --album "$album" --folder "$new_folder"
 
 echo "END TIME: $(date)"
+duration=$SECONDS
+echo "Total execution time: $(($duration / 60)) minutes and $(($duration % 60)) seconds."
