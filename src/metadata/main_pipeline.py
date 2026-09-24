@@ -8,7 +8,7 @@ import pyinputplus as pyip
 import argparse
 import sqlite3
 from src.audio.classify_audio import classify_album
-from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, write_file_path, write_or_update_track_metrics
+from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, set_lyric_status, write_file_path, write_or_update_track_metrics
 from src.metadata.get_track_metadata import extract_track_metrics
 from src.utils import from_seconds, sanitize_filename, to_seconds
 from pymediainfo import MediaInfo
@@ -236,8 +236,12 @@ def main():
             lyrics = get_lyrics(track["title"], artist, album, track["duration"])
             if lyrics:
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
-                get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
+                lyric = get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
                 print(f"Lyrics written to database for track: {track['title']}")
+                if lyric:
+                    set_lyric_status(conn, track_id, "found")
+                else:
+                    set_lyric_status(conn, track_id, "not found")
         # sentiment analysis for the album
         print(f"Performing sentiment analysis for album ID {album_id}...")
         try:
