@@ -9,7 +9,9 @@ cd "$PROJECT_ROOT"
 source venv/bin/activate
 
 OUTPUTDIR="$PROJECT_ROOT/data/temp_audio" 
-PYTHON_SCRIPT="$PROJECT_ROOT/src/metadata/get_tracklist"  
+PYTHON_SCRIPT="$PROJECT_ROOT/src/metadata/main_pipeline"  
+
+echo "START TIME: $(date)"
 
 # Step 1: snapshot existing FLAC files before ripping
 before_snapshot=$(find "$OUTPUTDIR" -type f -name "*.flac" | LC_ALL=C sort)
@@ -60,5 +62,9 @@ relative_path="${new_folder#"$OUTPUTDIR"/}"
 artist="${relative_path%%/*}"
 album="${relative_path#*/}"
 
+echo "FINISHED RIPPING TIME $(date)"
+
 # Step 7: call the python script
-python3 -m "src.metadata.get_tracklist" --artist "$artist" --album "$album" --folder "$new_folder"
+python3 -m "src.metadata.main_pipeline" --artist "$artist" --album "$album" --folder "$new_folder"
+
+echo "END TIME: $(date)"
