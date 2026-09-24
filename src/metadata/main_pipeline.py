@@ -7,6 +7,7 @@ import requests
 import pyinputplus as pyip
 import argparse
 import sqlite3
+from src.audio.classify_audio import classify_album
 from src.db.write_to_db import get_or_create_album, get_or_create_artist, get_or_create_track, get_or_write_lyrics, write_file_path, write_or_update_track_metrics
 from src.metadata.get_track_metadata import extract_track_metrics
 from src.utils import from_seconds, sanitize_filename, to_seconds
@@ -244,8 +245,14 @@ def main():
         except Exception as e:
             print(f"An error occurred while performing sentiment analysis for the album. It will have to be handled separately. Error: {e}")
 
+        try:
+            classify_album(folder)
+        except Exception as e:
+            print(f"An error occurred while classifying the album. It will have to be handled separately. Error: {e}")
     except sqlite3.Error as e:
         print(f"An error occurred while writing to the database: {e}")
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
     finally:   
         conn.close()
 
