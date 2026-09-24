@@ -55,23 +55,48 @@ def create_or_replace_view(view_name, select_statement):
     finally:
         conn.close()
 
+def add_column_with_check(table_name, column_name, column_type, check_condition):
+    conn = sqlite3.connect("data/music_analysis.db")
+    cursor = conn.cursor()
+    cursor.execute(f"PRAGMA table_info({table_name})")
+    columns = [info[1] for info in cursor.fetchall()]
+    if column_name not in columns:
+        try:
+            cursor.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type} CHECK ({check_condition})")
+            conn.commit()
+            print(f"Column '{column_name}' with check condition added to '{table_name}' table.")
+        except sqlite3.Error as e:
+            print(f"Error occurred while adding column with check condition: {e}")
+    else:
+        print(f"Column '{column_name}' already exists in '{table_name}' table.")
 
-# if __name__ == "__main__":
-    
-    # select_statement = """
-    # SELECT
-    #     track.album_id,
-    #     AVG(track_metrics.tempo) AS avg_tempo,
-    #     MAX(track_metrics.tempo) AS max_tempo,
-    #     MIN(track_metrics.tempo) AS min_tempo,
-    #     AVG(track_metrics.loudness) AS avg_loudness,
-    #     MAX(track_metrics.loudness) AS max_loudness,
-    #     MIN(track_metrics.loudness) AS min_loudness,
-    #     AVG(track_metrics.energy) AS avg_energy,
-    #     MAX(track_metrics.energy) AS max_energy,
-    #     MIN(track_metrics.energy) AS min_energy
-    # FROM track_metrics
-    # JOIN track ON track_metrics.track_id = track.id
-    # GROUP BY track.album_id
-    # """
-    # create_or_replace_view("album_metrics", select_statement)
+    conn.close()
+
+def backfill_lyrics_status():
+    conn = sqlite3.connect("data/music_analysis.db")
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE track
+            SET lyrics_status = CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM track_lyrics
+                    WHERE track_lyrics.track_id = track.id
+                    AND track_lyrics.lyrics_clean IS NOT NULL
+                    AND TRIM(track_lyrics.lyrics_clean) <> ''
+                ) THEN 'found'
+                ELSE 'not found'
+            END
+            WHERE lyrics_status IS NULL
+        """)
+        conn.commit()
+        print("Lyrics status backfilled successfully.")
+    except sqlite3.Error as e:
+        print(f"Error occurred while backfilling lyrics status: {e}")
+    finally:
+        conn.close()
+
+if __name__ == "__main__":
+#    add_column_with_check("track", "lyrics_status", "TEXT", "lyrics_status IN ('found', 'instrumental', 'not found')")
+    backfill_lyrics_status()
