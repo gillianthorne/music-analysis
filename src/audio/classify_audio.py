@@ -30,11 +30,13 @@ def classify_album(folder_path):
     for file in os.listdir(folder_path):
         if file.endswith(".flac"):
             audio_file = os.path.join(folder_path, file)
+            # format to start at data/temp_audio:
+            relative_path = os.path.relpath(audio_file, start="/home/gillian/coding-projects/music-analysis")
             # Resolve the audio path to the track row that will own the model
             # predictions. The lookup helper uses the stored file association.
-            track_id = get_track_id_by_file(conn, audio_file)  # Implement this function to extract track ID from filename
+            track_id = get_track_id_by_file(conn, relative_path)  # Implement this function to extract track ID from filename
 
-            print(f"Classifying audio file {audio_file} with track ID {track_id}...")
+            print(f"Classifying audio file {relative_path} with track ID {track_id}...")
 
             # Run each classifier independently. A classifier returns one
             # result per label, and every result is persisted for this track.
@@ -98,9 +100,13 @@ if __name__ == "__main__":
         for file in files:
             if file.endswith(".flac"):
                 audio_file = os.path.join(root, file)
-                track_id = get_track_id_by_file(conn, audio_file)  # Implement this function to extract track ID from filename
+                # format to start at data/temp_audio:
+                relative_path = os.path.relpath(audio_file, start="/home/gillian/coding-projects/music-analysis")
+                # Resolve the audio path to the track row that will own the model
+                # predictions. The lookup helper uses the stored file association.
+                track_id = get_track_id_by_file(conn, relative_path)  # Implement this function to extract track ID from filename
 
-                print(f"Classifying audio file {audio_file} with track ID {track_id}...")
+                print(f"Classifying audio file {relative_path} with track ID {track_id}...")
 
                 # Execute each available classifier and persist its complete
                 # set of label scores before moving to the next task.

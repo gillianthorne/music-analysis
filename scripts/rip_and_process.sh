@@ -9,7 +9,8 @@ cd "$PROJECT_ROOT"
 source venv/bin/activate
 
 OUTPUTDIR="$PROJECT_ROOT/data/temp_audio" 
-PYTHON_SCRIPT="$PROJECT_ROOT/src/metadata/main_pipeline"  
+PYTHON_SCRIPT="$PROJECT_ROOT/src/metadata/main_pipeline" 
+CLASSIFY_SCRIPT="$PROJECT_ROOT/src/audio/classify_audio" 
 SECONDS=0
 
 echo "START TIME: $(date)"
@@ -67,6 +68,9 @@ echo "FINISHED RIPPING TIME $(date)"
 
 # Step 7: call the python script
 python3 -m "src.metadata.main_pipeline" --artist "$artist" --album "$album" --folder "$new_folder"
+
+# step 8: call the classify script
+python3 -m "src.audio.classify_audio" --folder "$new_folder"
 
 echo "END TIME: $(date)"
 duration=$SECONDS
