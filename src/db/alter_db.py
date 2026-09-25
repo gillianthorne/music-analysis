@@ -97,6 +97,24 @@ def backfill_lyrics_status():
     finally:
         conn.close()
 
+def add_original_track_id():
+    conn = sqlite3.connect("data/music_analysis.db")
+    cursor = conn.cursor()
+    try:
+        cursor.execute("PRAGMA table_info(track)")
+        columns = [info[1] for info in cursor.fetchall()]
+        if "original_track_id" not in columns:
+            cursor.execute("ALTER TABLE track ADD COLUMN original_track_id INTEGER")
+            conn.commit()
+            print("Column 'original_track_id' added to 'track' table.")
+        else:
+            print("Column 'original_track_id' already exists in 'track' table.")
+    except sqlite3.Error as e:
+        print(f"Error occurred while adding column: {e}")
+    finally:
+        conn.close()
+
 if __name__ == "__main__":
 #    add_column_with_check("track", "lyrics_status", "TEXT", "lyrics_status IN ('found', 'instrumental', 'not found')")
-    backfill_lyrics_status()
+    # backfill_lyrics_status()
+    a
