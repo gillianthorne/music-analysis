@@ -117,4 +117,4 @@ def add_original_track_id():
 if __name__ == "__main__":
 #    add_column_with_check("track", "lyrics_status", "TEXT", "lyrics_status IN ('found', 'instrumental', 'not found')")
     # backfill_lyrics_status()
-    a
+    pass
