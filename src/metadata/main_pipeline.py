@@ -238,10 +238,9 @@ def main():
                 # write_lyrics_to_file(lyrics, track["position"], track["title"], artist, album)
                 lyric = get_or_write_lyrics(conn, track_id, lyrics, clean_lyrics(lyrics))
                 print(f"Lyrics written to database for track: {track['title']}")
-                if lyric:
-                    set_lyric_status(conn, track_id, "found")
-                else:
-                    set_lyric_status(conn, track_id, "not found")
+                set_lyric_status(conn, track_id, "found")
+            else:
+                set_lyric_status(conn, track_id, "not found")
         # sentiment analysis for the album
         print(f"Performing sentiment analysis for album ID {album_id}...")
         try:
@@ -249,12 +248,6 @@ def main():
         except Exception as e:
             print(f"An error occurred while performing sentiment analysis for the album. It will have to be handled separately. Error: {e}")
 
-        try:
-            classify_album(folder)
-        except Exception as e:
-            print(f"An error occurred while classifying the album. It will have to be handled separately. Error: {e}")
-    except sqlite3.Error as e:
-        print(f"An error occurred while writing to the database: {e}")
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
     finally:   
