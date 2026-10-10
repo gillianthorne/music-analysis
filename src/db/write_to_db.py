@@ -85,7 +85,7 @@ def write_or_update_track_classification(conn, track_id, classification):
     result = cursor.fetchone()
 
     if result:
-        cursor.execute("UPDATE track_classification SET score = ? WHERE id  = ?", (classification['score'], result[0]))
+        cursor.execute("UPDATE track_classification SET score = ? WHERE id  = ? AND task = ?", (classification['score'], result[0], classification['task']))
     else:
         cursor.execute("INSERT INTO track_classification (track_id, task, label, score) VALUES (?, ?, ?, ?)", (track_id, classification['task'], classification['label'], classification['score']))
 
