@@ -2,6 +2,9 @@
 # ripped songs
 temp_audio/
 *.flac
+notes.txt
+song_vectors/
+settings.txt
 
 # random notes
 notes-to-self.md
