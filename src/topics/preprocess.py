@@ -17,14 +17,12 @@ def load_stopwords(path=STOPWORDS_PATH):
     """sklearn's English stopwords plus the custom list, all normalized."""
     with open(path, "r", encoding="utf-8") as f:
         custom_stopwords = {normalize(w) for w in f.read().splitlines() if w.strip()}
+        print(custom_stopwords)
     return {normalize(w) for w in ENGLISH_STOP_WORDS} | custom_stopwords
 
-
-STOPWORDS = load_stopwords()
-
-
-def preprocess_lyric(lyric, dedup=False, stopwords=STOPWORDS):
+def preprocess_lyric(lyric, dedup=False):
     """Normalize a lyric, optionally dedupe repeated lines, and remove stopwords."""
+    stopwords = load_stopwords()
     if not isinstance(lyric, str):
         return ""
     lines = [normalize(line) for line in lyric.split("\n")]
