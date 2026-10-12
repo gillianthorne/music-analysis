@@ -15,7 +15,7 @@ STOPWORDS_PATH = PROJECT_ROOT / "notebooks" / "custom_stopwords.txt"
 
 # models
 MODELS_PATH = PROJECT_ROOT / "models"
-MODEL_VERSION = "v_1"  # used in filenames and DB tables; update this when you retrain a model
+MODEL_VERSION = "v_2"  # used in filenames and DB tables; update this when you retrain a model
 
 # TF-IDF
 MIN_DF = 3
@@ -23,7 +23,7 @@ MAX_DF = 0.5
 SUBLINEAR_TF = True
 
 # NMF
-N_TOPICS = 9
+N_TOPICS = 12
 INIT = "nndsvda"
 RANDOM_STATE = 42
 MAX_ITER = 2000
@@ -33,13 +33,22 @@ K_RANGE = range(5, 21)
 
 # labels for the k=9 model, in topic order (topic 0 first)
 TOPIC_LABELS = [
-    "rebellion and resistance",
-    "romance and longing",
-    "regret and self-reckoning",
-    "doubt and holding on",
-    "impulse and aftermath",
-    "late nights and going home",
-    "finding your place and belonging",
-    "growing up and looking back",
-    "hope and moving forward",
+    "sky, sun, and small town life",
+    "heart wide open in love",
+    "hoping for better days",
+    "girls, boys, and the world",
+    "over it",
+    "long gone and missing you",
+    "stay or leave",
+    "awake in the dark",
+    "i need you",
+    "holding on through fear",
+    "late nights, dancing it off",
+    "pleading with god and the universe",
 ]
+
+# embeddings
+MODEL_NAME = "all-mpnet-base-v2"  # model name for sentence-transformers
+CHUNK_LIMIT = 380
+OVERLAP_LINES = 4
+EMBEDDING_VERSION = "v_1"
