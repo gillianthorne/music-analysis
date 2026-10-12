@@ -14,8 +14,8 @@ classifier = pipeline(
     top_k=None
 )
 
-album_name = "reputation"
-artist_name = "taylor_swift"
+album_name = "SOUR"
+artist_name = "Olivia_Rodrigo"
 lyric_file_path = os.path.join("data", "lyrics", artist_name, album_name)
 sentiment_file_path = os.path.join("data", "overarching_sentiments.json")
 
@@ -156,7 +156,7 @@ def sentiment_analysis(album_id):
 if __name__ == "__main__":
     # Analyze each requested album independently so a failure in one album is
     # reported without preventing later album IDs from being attempted.
-    album_ids = [4]
+    album_ids = [18]
     for album_id in album_ids:
         print(f"Performing sentiment analysis for album ID {album_id}...")
         try:
