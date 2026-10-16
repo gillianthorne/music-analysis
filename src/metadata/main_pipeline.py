@@ -1,5 +1,6 @@
 import json
 import sys
+import time
 from lrclib import LrcLibAPI
 from dotenv import load_dotenv
 import os
@@ -216,6 +217,7 @@ def main():
         album_id = get_or_create_album(conn, album.replace("_", " "), artist_id)
         print(f"Album ID: {album_id}")
         for track in tracklist:
+            time.sleep(10) # to avoid hitting the API rate limit
             # skip any song where the title is "Bonus Tracks" - this is more of a problem with the discogs API which isn't really used anymore but I keep it anyways
             if track["title"] == "Bonus Tracks":
                 continue
@@ -241,6 +243,8 @@ def main():
                 set_lyric_status(conn, track_id, "found")
             else:
                 set_lyric_status(conn, track_id, "not found")
+
+            
         # sentiment analysis for the album
         print(f"Performing sentiment analysis for album ID {album_id}...")
         try:
