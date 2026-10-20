@@ -20,7 +20,7 @@ from src.nlp.sentiment import sentiment_analysis
 load_dotenv(".env")
 KEY = os.getenv("DISCOG_KEY")
 SECRET = os.getenv("DISCOG_SECRET")
-api = LrcLibAPI(user_agent="music-analysis")
+api = LrcLibAPI(user_agent="music-analysis v1.0.0 (gillianthorne.com)")
 
 # change this before you select an album, this is just a placeholder for the path to write the tracklist to
 def ask_for_artist():
